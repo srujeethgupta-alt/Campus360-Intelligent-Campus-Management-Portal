@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="application-name" content="Campus360">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Sign in{% endblock %} · Campus360 – Intelligent Campus Management Portal</title>
+<link rel="icon" href="/images/mark.svg">
+<link rel="stylesheet" href="/css/style.css">
+<script type="module" src="/js/main.js"></script>
+</head>
+<body data-role="{{ role|default('') }}" data-uid="{{ uid|default('') }}">
+{% block body %}{% endblock %}
+<div id="notice" role="status" hidden></div>
+</body></html>

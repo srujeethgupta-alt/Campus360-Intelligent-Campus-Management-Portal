@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% macro selectors(all=false) %}
+<label>Year<select name="year">{% if all %}<option value="">All years</option>{% endif %}{% for y in years %}<option {% if not all and loop.index==3 %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
+<label>Branch<select name="branch">{% if all %}<option value="">All branches</option>{% endif %}{% for b in branches %}<option value="{{ b }}">{{ b|upper }}</option>{% endfor %}</select></label>
+{% endmacro %}
+{% block title %}{{ role|capitalize }} dashboard{% endblock %}
+{% block body %}
+<header>
+  <div class="shell line">
+    <div class="brand"><img src="/images/mark.svg" alt="">Campus360</div>
+    <div class="tools"><span class="pill">{{ role|capitalize }}{{ ' · Demo' if demo }}</span>
+      <button class="link" id="security" title="Account settings">{{ user.name }}</button>
+      <button type="button" id="logout">Sign out</button>
+    </div>
+  </div>
+  <nav class="shell" aria-label="Dashboard">{% for key,title in tabs %}<button data-tab="{{ key }}">{{ title }}</button>{% endfor %}<button data-tab="assistant">AI Assistant</button></nav>
+</header>
+<main class="shell workspace">
+  <div class="line intro"><div><div class="eyebrow">{{ role }} dashboard</div><h1 id="page-title"></h1></div>
+    <div id="actions" class="tools"></div>
+  </div>
+  {% if role != 'student' %}
+  <form id="filters" class="tools panel" hidden>
+    {{ selectors() }}
+    <label id="subject-field">Subject<select name="subject">{% for s in subjects %}<option>{{ s }}</option>{% endfor %}</select></label>
+    <label id="date-field">Class date<input type="date" name="date" required max="{{ today }}" value="{{ today }}"></label>
+    <button class="primary">Load class</button>
+  </form>
+  {% endif %}
+  {% if role == 'admin' %}
+  <form id="search" class="tools panel" hidden>
+    <label class="grow">Search<input name="term" type="search" placeholder="Name, ID, department or email"></label>
+    {{ selectors(true) }}
+    <button type="reset">Reset</button>
+  </form>
+  {% endif %}
+  <div id="view" aria-live="polite"></div>
+</main>
+{% block extra %}{% endblock %}
+<dialog id="security-dialog"><form id="password-form">
+  <div class="line"><h2>Change password</h2><button type="button" class="close" aria-label="Close">×</button></div>
+  <p>{{ user.name }} · {{ uid }}</p>
+  <label>Current password<input type="password" name="current" required autocomplete="current-password"></label>
+  <label>New password<input type="password" name="password" required minlength="8" maxlength="256" placeholder="At least 8 characters" autocomplete="new-password"></label>
+  <p class="error" role="alert"></p>
+  <button class="primary wide">Change password</button>
+</form></dialog>
+<dialog id="camera">
+  <div class="line"><h2>Camera</h2><button type="button" class="close" aria-label="Close camera">×</button></div>
+  <video autoplay muted playsinline></video>
+  <p id="camera-note" role="status"></p>
+  <div class="tools end"><button class="close">Done</button><button class="primary" id="snap">Capture</button></div>
+</dialog>
+<dialog id="details"><div class="line"><h2>Student record</h2><button class="close" aria-label="Close">×</button></div><div id="record"></div></dialog>
+{% endblock %}

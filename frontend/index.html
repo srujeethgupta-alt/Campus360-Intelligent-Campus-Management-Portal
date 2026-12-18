@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Set up' if setup else 'Sign in' }}{% endblock %}
+{% block body %}
+<main class="login">
+  <aside>
+    <div class="brand"><img src="/images/mark.svg" alt="">Campus360</div>
+    <div class="hero"><h1>Intelligent campus<br><em>management portal</em></h1>
+    <p>Manage classes, track attendance and follow academic progress.</p></div>
+    <img class="campus" src="/images/campus.svg" alt="">
+  </aside>
+  <section>
+    <form id="login" data-setup="{{ 1 if setup else 0 }}">
+      <div class="brand mobile"><img src="/images/mark.svg" alt="">Campus360</div>
+      <div class="eyebrow">{{ 'Local demo' if demo else 'Campus access' }}</div>
+      <h2>{{ 'Set up your portal' if setup else 'Welcome back' }}</h2>
+      <p>{{ 'Create the first administrator account on this computer.' if setup else 'Choose your role to sign in.' }}</p>
+      {% if setup %}
+        <label>Full name<input name="name" required maxlength="100" autocomplete="name"></label>
+      {% else %}
+        <div class="roles" aria-label="Sign-in role">
+        {% for r in ['student','faculty','admin'] %}<button type="button" data-role="{{ r }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ r|capitalize }}</button>{% endfor %}
+        </div>
+      {% endif %}
+      <label><span id="id-label">{{ 'Admin username' if setup else 'Roll number' }}</span>
+      <input name="id" required autocomplete="username" maxlength="64" placeholder="{{ 'Choose a username' if setup else 'Enter your roll number' }}"></label>
+      {% if not setup %}
+      <label id="branch-label">Branch <small>(optional)</small><select name="branch"><option value="">All branches</option>{% for b in branches %}<option value="{{ b }}">{{ b|upper }}</option>{% endfor %}</select></label>
+      {% endif %}
+      <label>Password<span class="pass"><input name="password" type="password" required maxlength="256" {% if setup %}minlength="8" autocomplete="new-password" placeholder="At least 8 characters"{% else %}autocomplete="current-password" placeholder="Enter your password"{% endif %}><button type="button" id="reveal" class="link">Show</button></span></label>
+      <p class="error" role="alert"></p>
+      <button class="primary wide" type="submit">{{ 'Create administrator' if setup else 'Sign in' }} <span>→</span></button>
+      {% if demo %}<button id="demo" class="wide" type="button">Explore as student</button><small>Sample records only. Changes disappear when the demo stops.</small>{% endif %}
+    </form>
+  </section>
+</main>
+{% endblock %}
